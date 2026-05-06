@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { HabitStreakService } from './HabitStreakService';
+import { HabitStreakService, calculateStreak } from './HabitStreakService';
 import { Habit } from '../entities/Habit';
 import { HabitId } from '../value-objects/HabitId';
 import { CheckIn } from '../value-objects/CheckIn';
@@ -25,9 +25,10 @@ describe('HabitStreakService.calculateStreak', () => {
     expect(HabitStreakService.calculateStreak(habit, today)).toBe(0);
   });
 
-  it('AC 5b5d58899497 — returns 0 when there is a check-in yesterday but not today', () => {
+  it('STRICT mode: returns 0 when no check-in today even if yesterday + N prior days were checked, because a "streak" represents commitment up-to-and-including today (UI badge "streak: N" must imply "I have N consecutive completion days RIGHT NOW", not "as of the most recent day I happened to check in")', () => {
     const yesterday = new Date(today.getTime() - ONE_DAY_MS);
-    const habit = makeHabit([yesterday]);
+    const dayBefore = new Date(today.getTime() - 2 * ONE_DAY_MS);
+    const habit = makeHabit([yesterday, dayBefore]);
     expect(HabitStreakService.calculateStreak(habit, today)).toBe(0);
   });
 
@@ -68,5 +69,25 @@ describe('HabitStreakService.calculateStreak', () => {
     const habit = makeHabit([today]);
     const noonToday = new Date(today.getTime() + 12 * 60 * 60 * 1000);
     expect(HabitStreakService.calculateStreak(habit, noonToday)).toBe(1);
+  });
+
+  it('5 check-ins with internal gap (day 0,1,3,4,5 present, day 2 missing) returns 2 — counts only from today backward to the first gap', () => {
+    const dates: Date[] = [
+      today,
+      new Date(today.getTime() - 1 * ONE_DAY_MS),
+      new Date(today.getTime() - 3 * ONE_DAY_MS),
+      new Date(today.getTime() - 4 * ONE_DAY_MS),
+      new Date(today.getTime() - 5 * ONE_DAY_MS),
+    ];
+    const habit = makeHabit(dates);
+    expect(HabitStreakService.calculateStreak(habit, today)).toBe(2);
+  });
+
+  it('exports a top-level function `calculateStreak` with the same signature and behavior as HabitStreakService.calculateStreak', () => {
+    const habit = makeHabit([today, new Date(today.getTime() - ONE_DAY_MS)]);
+    expect(calculateStreak(habit, today)).toBe(2);
+    expect(calculateStreak(habit, today)).toBe(
+      HabitStreakService.calculateStreak(habit, today)
+    );
   });
 });
