@@ -16,7 +16,9 @@ const makeHabit = (uuid: string, name = 'Read'): Habit =>
     new HabitId(uuid),
     name,
     `${name} every day`,
-    new Date('2026-01-01T00:00:00Z')
+    new Date('2026-01-01T00:00:00Z'),
+    'user-1',
+    'daily'
   );
 
 describe('InMemoryHabitRepository', () => {

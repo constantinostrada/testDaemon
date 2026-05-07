@@ -54,7 +54,7 @@ describe('IHabitRepository (AC 135eb0186af1)', () => {
     const id = new HabitId(VALID_UUID);
     expect(await repo.findById(id)).toBeNull();
 
-    const habit = new Habit(id, 'Read', 'Read every day', new Date('2026-01-01T00:00:00Z'));
+    const habit = new Habit(id, 'Read', 'Read every day', new Date('2026-01-01T00:00:00Z'), 'user-1', 'daily');
     await repo.save(habit);
 
     const found = await repo.findById(id);
@@ -65,7 +65,7 @@ describe('IHabitRepository (AC 135eb0186af1)', () => {
   it('findAll returns the saved habits and delete removes them', async () => {
     const repo: IHabitRepository = new InMemoryHabitRepository();
     const id = new HabitId(VALID_UUID);
-    const habit = new Habit(id, 'Read', 'Read every day', new Date('2026-01-01T00:00:00Z'));
+    const habit = new Habit(id, 'Read', 'Read every day', new Date('2026-01-01T00:00:00Z'), 'user-1', 'daily');
     await repo.save(habit);
 
     const all = await repo.findAll();
@@ -78,7 +78,7 @@ describe('IHabitRepository (AC 135eb0186af1)', () => {
   it('recordCheckIn appends a CheckIn to the stored habit', async () => {
     const repo: IHabitRepository = new InMemoryHabitRepository();
     const id = new HabitId(VALID_UUID);
-    const habit = new Habit(id, 'Read', 'Read every day', new Date('2026-01-01T00:00:00Z'));
+    const habit = new Habit(id, 'Read', 'Read every day', new Date('2026-01-01T00:00:00Z'), 'user-1', 'daily');
     await repo.save(habit);
 
     const checkin = new CheckIn(new Date('2026-05-06T10:00:00Z'));
