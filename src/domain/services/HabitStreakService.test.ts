@@ -10,7 +10,7 @@ const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 function makeHabit(checkInDates: Date[]): Habit {
   const id = new HabitId(VALID_UUID);
   const checkIns = checkInDates.map((d) => new CheckIn(d));
-  return new Habit(id, 'Read', 'Read every day', new Date('2026-01-01T00:00:00Z'), checkIns);
+  return new Habit(id, 'Read', 'Read every day', new Date('2026-01-01T00:00:00Z'), 'user-1', 'daily', checkIns);
 }
 
 function utcMidnight(year: number, month: number, day: number): Date {
